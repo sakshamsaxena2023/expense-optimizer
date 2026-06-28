@@ -1,0 +1,20 @@
+{
+  "name": "expense-optimizer-root",
+  "version": "1.0.0",
+  "description": "Collaborative Expense & Budget Optimization Engine Root",
+  "private": true,
+  "scripts": {
+    "install:server": "cd server && npm install --legacy-peer-deps",
+    "install:client": "cd client && npm install --legacy-peer-deps",
+    "install-all": "npm run install:server && npm run install:client",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "dev": "npm run install-all && npx -y concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

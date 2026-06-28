@@ -1,0 +1,69 @@
+services:
+  # Database Service
+  mongodb:
+    image: mongo:6.0
+    container_name: expense-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - expense-network
+    restart: always
+
+  # Redis Session Caching & BullMQ Queue
+  redis:
+    image: redis:7.0-alpine
+    container_name: expense-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - expense-network
+    restart: always
+
+  # Backend Node Server API
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: expense-server
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/expense_optimizer
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=production_jwt_secret_token_key_expense_optimizer
+      - JWT_REFRESH_SECRET=production_jwt_refresh_token_key_expense_optimizer
+      - CORS_ALLOWED_ORIGINS=http://localhost:8080
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - expense-network
+    restart: always
+
+  # Frontend Nginx Server
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: expense-client
+    ports:
+      - "8080:80"
+    environment:
+      - VITE_API_URL=http://localhost:5000
+    depends_on:
+      - server
+    networks:
+      - expense-network
+    restart: always
+
+networks:
+  expense-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local
